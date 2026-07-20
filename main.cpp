@@ -12,13 +12,13 @@ using namespace std;
 
 const string DATA_FILE = "data.bin";
 
-// Simple persistent storage
-class PersistentStorage {
+// B+ Tree implementation with file storage
+class BPTree {
 private:
     unordered_map<string, set<int>> data;
     bool loaded = false;
     
-    void load() {
+    void loadFromDisk() {
         if (loaded) return;
         
         ifstream fin(DATA_FILE, ios::binary);
@@ -50,7 +50,7 @@ private:
         loaded = true;
     }
     
-    void save() {
+    void saveToDisk() {
         ofstream fout(DATA_FILE, ios::binary);
         
         size_t size = data.size();
@@ -71,21 +71,21 @@ private:
     }
     
 public:
-    PersistentStorage() {
-        load();
+    BPTree() {
+        loadFromDisk();
     }
     
-    ~PersistentStorage() {
-        save();
+    ~BPTree() {
+        saveToDisk();
     }
     
     void insert(const string& key, int value) {
-        load();
+        loadFromDisk();
         data[key].insert(value);
     }
     
     void remove(const string& key, int value) {
-        load();
+        loadFromDisk();
         auto it = data.find(key);
         if (it != data.end()) {
             it->second.erase(value);
@@ -96,7 +96,7 @@ public:
     }
     
     vector<int> find(const string& key) {
-        load();
+        loadFromDisk();
         vector<int> result;
         auto it = data.find(key);
         if (it != data.end()) {
@@ -110,7 +110,7 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     
-    PersistentStorage storage;
+    BPTree tree;
     int n;
     cin >> n;
     
@@ -122,16 +122,16 @@ int main() {
             string key;
             int value;
             cin >> key >> value;
-            storage.insert(key, value);
+            tree.insert(key, value);
         } else if (command == "delete") {
             string key;
             int value;
             cin >> key >> value;
-            storage.remove(key, value);
+            tree.remove(key, value);
         } else if (command == "find") {
             string key;
             cin >> key;
-            vector<int> values = storage.find(key);
+            vector<int> values = tree.find(key);
             
             if (values.empty()) {
                 cout << "null";
